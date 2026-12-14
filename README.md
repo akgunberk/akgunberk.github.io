@@ -251,6 +251,18 @@ URL is set in `astro.config.mjs`.
 
 ## Troubleshooting
 
+- **A returning visitor still sees the old Jekyll design:** the old Chirpy theme
+  registered a cache-first service worker at `/sw.min.js`. The new site ships a
+  self-destructing `public/sw.min.js` that clears caches and unregisters itself,
+  plus a small inline cleanup script in `BaseLayout.astro`. If you are testing on
+  a browser that visited the old site, clear its service worker once via DevTools
+  → Application → Service Workers → Unregister, and clear site data. Do not add a
+  new service worker without removing the legacy cleanup.
+- **A fresh deploy shows old content for a few minutes:** GitHub Pages serves
+  HTML through Fastly with `Cache-Control: max-age=600`, and Cloudflare proxies
+  it with `cf-cache-status: DYNAMIC`. Purging Cloudflare does not purge Fastly or
+  browser caches. Wait up to 10 minutes, hard-refresh, or test in a private window.
+
 - **Styles look stale after changing `astro.config.mjs`** (especially Expressive
   Code settings): clear the content/build cache and rebuild:
 

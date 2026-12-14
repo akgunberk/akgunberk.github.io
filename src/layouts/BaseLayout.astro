@@ -133,6 +133,27 @@ const jsonLd =
       })();
     </script>
 
+    <script is:inline>
+      // The legacy Chirpy site used a cache-first service worker. Remove any
+      // leftover registration and its caches so returning visitors get fresh pages.
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker
+          .getRegistrations()
+          .then((registrations) => {
+            for (const registration of registrations) registration.unregister();
+          })
+          .catch(() => {});
+      }
+      if ("caches" in window) {
+        caches
+          .keys()
+          .then((keys) => {
+            for (const key of keys) caches.delete(key);
+          })
+          .catch(() => {});
+      }
+    </script>
+
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
 
