@@ -2,25 +2,39 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Run Jekyll Server",
+      "label": "Astro: Dev Server",
       "type": "shell",
-      "command": "./tools/run.sh",
+      "command": "npm run dev",
+      "isBackground": true,
       "group": {
         "kind": "build",
         "isDefault": true
       },
       "problemMatcher": [],
-      "detail": "Runs the Jekyll server with live reload."
+      "detail": "Runs the Astro dev server with live reload."
     },
     {
-      "label": "Build Jekyll Site",
+      "label": "Astro: Production Build",
       "type": "shell",
-      "command": "./tools/test.sh",
-      "group": {
-        "kind": "build"
-      },
+      "command": "npm run build",
+      "group": "build",
       "problemMatcher": [],
-      "detail": "Build the Jekyll site for production."
+      "detail": "Builds the site and the Pagefind search index."
+    },
+    {
+      "label": "New: Blog Post",
+      "type": "shell",
+      "command": "npm run new -- \"${input:postTitle}\"",
+      "problemMatcher": [],
+      "detail": "Create a new Markdown post with frontmatter."
+    }
+  ],
+  "inputs": [
+    {
+      "id": "postTitle",
+      "type": "promptString",
+      "description": "Post title",
+      "default": ""
     }
   ]
 }

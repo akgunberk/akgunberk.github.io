@@ -1,0 +1,102 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+  mobile?: boolean;
+}
+
+const { headings, mobile = false } = Astro.props;
+const items = headings.filter(
+  (heading) =>
+    heading.depth >= 2 && heading.depth <= 3 && heading.slug && heading.text.trim(),
+);
+---
+
+{
+  items.length > 0 && (
+    mobile ? (
+      <details class="toc-mobile" data-pagefind-ignore>
+        <summary>contents [{items.length}]</summary>
+        <div class="toc">
+          <div class="toc-bar">
+            <i /><i /><i />
+            <span>toc</span>
+          </div>
+          <div class="toc-body">
+            <p class="toc-prompt">$ tree headings</p>
+            <ol class="toc-list">
+              {items.map((heading) => (
+                <li class={`depth-${heading.depth}`}>
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </details>
+    ) : (
+      <aside class="post-aside" data-pagefind-ignore>
+        <div class="toc">
+          <div class="toc-bar">
+            <i /><i /><i />
+            <span>toc</span>
+          </div>
+          <div class="toc-body">
+            <p class="toc-prompt">$ tree headings</p>
+            <ol class="toc-list">
+              {items.map((heading) => (
+                <li class={`depth-${heading.depth}`}>
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </aside>
+    )
+  )
+}
+
+<script>
+  const start = () => {
+    const links = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>('.toc-list a[href^="#"]'),
+    );
+    const targets = links
+      .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+      .filter((target): target is HTMLElement => Boolean(target));
+
+    if (!targets.length) return;
+
+    const setActive = (id: string) => {
+      for (const link of links) {
+        link.classList.toggle("active", link.hash === `#${id}`);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
+          );
+        if (visible[0]) setActive(visible[0].target.id);
+      },
+      { rootMargin: "-92px 0px -68% 0px", threshold: [0, 1] },
+    );
+
+    for (const target of targets) observer.observe(target);
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+</script>

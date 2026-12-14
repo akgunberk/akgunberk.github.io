@@ -1,0 +1,57 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getProjects } from "../../lib/content";
+import ProjectCard from "../../components/ProjectCard.astro";
+import Icon from "../../components/Icon.astro";
+
+const projects = await getProjects();
+---
+
+<BaseLayout
+  title="Projects"
+  description="Things Berk Akgün builds when nobody assigns them: interfaces, simulations, and small tools."
+>
+  <div class="container page-head">
+    <p class="page-kicker"><span class="dim">~/</span>projects</p>
+    <h1>Things I build when<br />nobody assigns them.</h1>
+    <p>
+      Side projects, experiments, and tools that started with a question I couldn't
+      leave alone. Some are maintained, some are archived, all of them taught me
+      something.
+    </p>
+  </div>
+
+  <div class="container page-content">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="prompt">$</span>ls projects/
+        <span class="count">[{projects.length} directories]</span>
+      </h2>
+      <a class="section-link" href="https://github.com/akgunberk" target="_blank" rel="noopener noreferrer">
+        github ↗
+      </a>
+    </div>
+
+    <div class="project-grid">
+      {projects.map((project, index) => <ProjectCard project={project} index={index + 1} />)}
+    </div>
+
+    <div class="about-band" style="margin-top: 34px">
+      <span class="icon-button" aria-hidden="true" style="width: 52px; height: 52px">
+        <Icon name="github" size={22} />
+      </span>
+      <div>
+        <h3>More experiments live on GitHub.</h3>
+        <p>Half-finished ideas, forks, and the occasional useful script.</p>
+      </div>
+      <a
+        class="btn btn-ghost btn-small"
+        href="https://github.com/akgunberk"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        open github ↗
+      </a>
+    </div>
+  </div>
+</BaseLayout>

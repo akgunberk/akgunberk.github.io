@@ -1,0 +1,193 @@
+---
+---
+
+<dialog class="search-dialog" id="search-dialog" aria-label="Search the site" data-pagefind-ignore>
+  <div class="search-bar">
+    <span class="prompt">$</span>
+    <input
+      class="search-input"
+      id="search-input"
+      type="search"
+      placeholder="grep the site…"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      aria-label="Search posts"
+    />
+    <button class="search-close" type="button" data-search-close aria-label="Close search">
+      esc
+    </button>
+  </div>
+
+  <div class="search-results" id="search-results" aria-live="polite">
+    <p class="search-empty">
+      <span aria-hidden="true">//</span> Type at least two characters to search posts,
+      projects, and pages.
+    </p>
+  </div>
+
+  <div class="search-footer">
+    <span>↵ open</span>
+    <span>esc close</span>
+    <span>⌘K toggle</span>
+    <span style="margin-left:auto">pagefind</span>
+  </div>
+</dialog>
+
+<script>
+  type PagefindResult = {
+    url: string;
+    excerpt: string;
+    meta?: { title?: string };
+  };
+
+  const dialog = document.getElementById("search-dialog") as HTMLDialogElement | null;
+  const input = document.getElementById("search-input") as HTMLInputElement | null;
+  const results = document.getElementById("search-results") as HTMLDivElement | null;
+  const closeButton = document.querySelector<HTMLButtonElement>("[data-search-close]");
+
+  if (dialog && input && results) {
+    const dialogEl = dialog;
+    const inputEl = input;
+    const resultsEl = results;
+
+    let pagefind: {
+      options: (opts: { excerptLength: number }) => Promise<void>;
+      search: (query: string) => Promise<{ results: { data: () => Promise<PagefindResult> }[] }>;
+    } | null = null;
+    let loadError = false;
+    let searchToken = 0;
+    let timer: number | undefined;
+
+    const hint = () =>
+      `<p class="search-empty"><span aria-hidden="true">//</span> Type at least two characters to search posts and projects.</p>`;
+
+    const unavailable = () =>
+      `<p class="search-empty"><span aria-hidden="true">!</span> Search is generated at build time.<br />Run <code>npm run build &amp;&amp; npm run preview</code> to use it locally.</p>`;
+
+    async function getPagefind() {
+      if (pagefind) return pagefind;
+      if (loadError) return null;
+      try {
+        const url = "/pagefind/pagefind.js";
+        const mod = await import(/* @vite-ignore */ url);
+        await mod.options({ excerptLength: 28 });
+        pagefind = mod;
+        return pagefind;
+      } catch {
+        loadError = true;
+        return null;
+      }
+    }
+
+    function open() {
+      if (!dialogEl.open) dialogEl.showModal();
+      inputEl.value = "";
+      resultsEl.innerHTML = hint();
+      requestAnimationFrame(() => inputEl.focus());
+    }
+
+    function close() {
+      if (dialogEl.open) dialogEl.close();
+    }
+
+    async function runSearch(query: string) {
+      const token = ++searchToken;
+      const trimmed = query.trim();
+
+      if (trimmed.length < 2) {
+        resultsEl.innerHTML = hint();
+        return;
+      }
+
+      const pf = await getPagefind();
+      if (!pf) {
+        resultsEl.innerHTML = unavailable();
+        return;
+      }
+
+      const search = await pf.search(trimmed);
+      if (token !== searchToken) return;
+
+      const items = await Promise.all(
+        search.results.slice(0, 8).map((result) => result.data()),
+      );
+      if (token !== searchToken) return;
+
+      if (!items.length) {
+        resultsEl.innerHTML = `<p class="search-empty"><span aria-hidden="true">//</span> No results for “${trimmed.replace(
+          /[<>&"]/g,
+          "",
+        )}”.</p>`;
+        return;
+      }
+
+      resultsEl.replaceChildren(
+        ...items.map((item) => {
+          const link = document.createElement("a");
+          link.className = "search-result";
+          link.href = item.url;
+
+          const title = document.createElement("h3");
+          title.textContent = item.meta?.title || item.url;
+
+          const excerpt = document.createElement("p");
+          excerpt.innerHTML = item.excerpt;
+
+          const meta = document.createElement("span");
+          meta.className = "search-meta";
+          try {
+            meta.textContent = new URL(item.url, location.origin).pathname;
+          } catch {
+            meta.textContent = item.url;
+          }
+
+          link.append(title, excerpt, meta);
+          link.addEventListener("click", close);
+          return link;
+        }),
+      );
+    }
+
+    document.querySelectorAll("[data-search-open]").forEach((trigger) => {
+      trigger.addEventListener("click", open);
+    });
+
+    closeButton?.addEventListener("click", close);
+
+    dialogEl.addEventListener("click", (event) => {
+      if (event.target === dialogEl) close();
+    });
+
+    inputEl.addEventListener("input", () => {
+      window.clearTimeout(timer);
+      const value = inputEl.value;
+      timer = window.setTimeout(() => runSearch(value), 140);
+    });
+
+    dialogEl.addEventListener("close", () => {
+      searchToken++;
+    });
+
+    document.addEventListener("keydown", (event) => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.tagName === "SELECT" ||
+        target?.isContentEditable;
+
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (dialogEl.open) close();
+        else open();
+        return;
+      }
+
+      if (event.key === "/" && !typing) {
+        event.preventDefault();
+        open();
+      }
+    });
+  }
+</script>

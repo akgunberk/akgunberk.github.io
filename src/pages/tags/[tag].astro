@@ -1,0 +1,52 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostRow from "../../components/PostRow.astro";
+import { getPosts, tagCounts, tagSlug } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const tags = tagCounts(posts);
+
+  return tags.map((tag) => ({
+    params: { tag: tag.slug },
+    props: {
+      tag: tag.tag,
+      count: tag.count,
+      posts: posts.filter((post) =>
+        post.data.tags.some((candidate) => tagSlug(candidate) === tag.slug),
+      ),
+    },
+  }));
+}
+
+const { tag, count, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`#${tag}`}
+  description={`${count} ${count === 1 ? "essay" : "essays"} tagged ${tag} on akgun.codes.`}
+>
+  <div class="container page-head">
+    <p class="page-kicker">
+      <span class="dim">~/</span><a href="/tags/">tags</a><span class="dim">/</span>{tagSlug(tag)}
+    </p>
+    <h1>#{tag}</h1>
+    <p>
+      {count} {count === 1 ? "essay" : "essays"} filed under this topic.
+    </p>
+  </div>
+
+  <div class="container page-content">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="prompt">$</span>grep -ril "{tag}" posts/
+        <span class="count">[{count}]</span>
+      </h2>
+      <a class="section-link" href="/tags/">all topics →</a>
+    </div>
+
+    <div class="post-list">
+      {posts.map((post, index) => <PostRow post={post} index={index + 1} />)}
+    </div>
+  </div>
+</BaseLayout>

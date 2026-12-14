@@ -1,0 +1,44 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="404 — Not found"
+  description="That page does not exist on akgun.codes."
+  noindex
+>
+  <div class="container error-page">
+    <div class="error-terminal">
+      <p class="error-kicker">$ cd /404</p>
+      <h1 class="error-code">404</h1>
+      <p>
+        <span style="color: var(--red)">bash: cd: /404:</span> No such file or directory.
+        The page may have moved, or I may have renamed it while rebuilding the site.
+      </p>
+
+      <div class="terminal" style="margin-top: 28px; max-width: 620px">
+        <div class="terminal-bar">
+          <i class="dot-red"></i><i class="dot-yellow"></i><i class="dot-green"></i>
+          <span>berk@akgun:~</span>
+        </div>
+        <div class="terminal-body">
+          <div class="term-line">
+            <span class="term-prompt">➜</span><span class="term-muted">ls /</span>
+          </div>
+          <div class="term-comment">writing  projects  about  archives  rss</div>
+          <div class="term-gap"></div>
+          <div class="term-line">
+            <span class="term-prompt">➜</span><span class="term-muted">cd /writing</span>
+          </div>
+          <div class="term-comment"># that usually works</div>
+        </div>
+      </div>
+
+      <div class="error-actions">
+        <a class="btn btn-primary" href="/">$ cd ~</a>
+        <a class="btn btn-ghost" href="/archives/">browse the archive</a>
+        <button class="btn btn-ghost" type="button" data-search-open>search</button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

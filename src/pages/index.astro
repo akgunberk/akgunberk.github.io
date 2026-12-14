@@ -1,0 +1,208 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PostRow from "../components/PostRow.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import { site } from "../config";
+import {
+  formatDate,
+  getPosts,
+  getProjects,
+  postPath,
+  readingTime,
+  tagCounts,
+} from "../lib/content";
+
+const allPosts = await getPosts();
+const posts = allPosts.filter((post) => !post.data.draft);
+const featured = posts[0];
+const recent = posts.slice(1, 5);
+const topics = tagCounts(posts).slice(0, 12);
+const projects = (await getProjects()).slice(0, 2);
+const yearsShipping = new Date().getFullYear() - 2020;
+---
+
+<BaseLayout>
+  <section class="container hero">
+    <div class="hero-copy">
+      <p class="hero-kicker">
+        <span>// software engineer</span>
+        <span class="sep">·</span>
+        <span class="dim">ankara, tr</span>
+        <span class="sep">·</span>
+        <span class="dim">full-stack @ vechain</span>
+      </p>
+
+      <h1>
+        I break things,<br />
+        <span class="dim">then write down</span><br />
+        <span class="accent">why.</span><span class="cursor-inline" aria-hidden="true"></span>
+      </h1>
+
+      <p class="hero-lede">
+        Notes on frontend, backend security, and music theory. Practical, tested, and
+        written so you can steal the good parts. No fluff, just a
+        <code>git log</code> of a curious mind.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={featured ? postPath(featured) : "/archives/"}>
+          $ cat latest.md
+        </a>
+        <a class="btn btn-ghost" href="/about/">$ whoami</a>
+      </div>
+
+      <div class="hero-status">
+        <span><b>{posts.length}</b> essays</span>
+        <span><b>{yearsShipping}</b> yrs shipping</span>
+        <span><b>∞</b> side quests</span>
+        <span><b>TR</b> / remote</span>
+      </div>
+    </div>
+
+    <div class="hero-terminal-wrap">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <i class="dot-red"></i><i class="dot-yellow"></i><i class="dot-green"></i>
+          <span>berk@akgun:~</span>
+        </div>
+        <div class="terminal-body">
+          <div class="term-line">
+            <span class="term-prompt">➜</span><span class="term-muted">whoami</span>
+          </div>
+          <div><span class="term-key">name:</span> <span class="term-val">"Berk Akgün"</span></div>
+          <div><span class="term-key">role:</span> <span class="term-val">"Full-stack Engineer"</span></div>
+          <div><span class="term-key">company:</span> <span class="term-val">"VeChain"</span></div>
+          <div><span class="term-key">location:</span> <span class="term-val">"Ankara, Türkiye"</span></div>
+
+          <div class="term-gap"></div>
+          <div class="term-comment"># currently obsessed with</div>
+          <div>
+            <span class="term-key">stack:</span>
+            [<span class="term-val">"node"</span>, <span class="term-val">"react"</span>,
+            <span class="term-val">"nest"</span>]
+          </div>
+          <div>
+            <span class="term-key">hobbies:</span>
+            [<span class="term-val">"juggling"</span>, <span class="term-val">"guitar"</span>]
+          </div>
+
+          <div class="term-gap"></div>
+          <div class="term-line">
+            <span class="term-prompt">➜</span><span class="term-muted">ls posts/ --latest</span>
+          </div>
+          <div class="term-files">
+            {posts.slice(0, 3).map((post) => <div class="term-file">{post.id}.md</div>)}
+          </div>
+
+          <img
+            class="term-avatar"
+            src={site.avatarSmall}
+            alt={`Portrait of ${site.name}`}
+            width="46"
+            height="46"
+          />
+
+          <div>
+            <span class="term-badge">
+              <span class="ping"></span> writing · building · juggling
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="prompt">~/</span>latest-writing
+        <span class="count">[{posts.length} files]</span>
+      </h2>
+      <a class="section-link" href="/archives/">ls all →</a>
+    </div>
+
+    {
+      featured && (
+        <a class="featured" href={postPath(featured)}>
+          <div class:list={["featured-media", !featured.data.cover && "no-image"]}>
+            {featured.data.cover && (
+              <img
+                src={featured.data.cover}
+                alt={featured.data.coverAlt ?? ""}
+                width="800"
+                height="600"
+                loading="eager"
+              />
+            )}
+          </div>
+          <div class="featured-body">
+            <span class="featured-kicker">
+              featured · {featured.data.tags[0] ?? "writing"}
+            </span>
+            <h3>{featured.data.title}</h3>
+            <p>{featured.data.description}</p>
+            <span class="featured-meta">
+              <time datetime={featured.data.date.toISOString()}>
+                {formatDate(featured.data.date)}
+              </time>
+              <span>·</span>
+              <span>{readingTime(featured.body ?? "")} min read</span>
+              <span class="read">read →</span>
+            </span>
+          </div>
+        </a>
+      )
+    }
+
+    <div class="post-list">
+      {recent.map((post, index) => <PostRow post={post} index={index + 2} />)}
+    </div>
+  </section>
+
+  <section class="container section-tight">
+    <div class="section-head">
+      <h2 class="section-title"><span class="prompt">~/</span>topics</h2>
+      <a class="section-link" href="/tags/">ls tags/ →</a>
+    </div>
+    <div class="topic-cloud">
+      {
+        topics.map((topic) => (
+          <a class="topic-chip" href={`/tags/${topic.slug}/`}>
+            <span class="hash">#</span>
+            {topic.tag}
+            <span class="count">{topic.count}</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="section-head">
+      <h2 class="section-title"><span class="prompt">~/</span>projects</h2>
+      <a class="section-link" href="/projects/">cd projects/ →</a>
+    </div>
+    <div class="project-grid">
+      {projects.map((project, index) => <ProjectCard project={project} index={index + 1} />)}
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="section-head">
+      <h2 class="section-title"><span class="prompt">~/</span>about</h2>
+      <a class="section-link" href="/about/">cat about.md →</a>
+    </div>
+    <div class="about-band">
+      <img src={site.avatarSmall} alt={`Portrait of ${site.name}`} width="64" height="64" />
+      <div>
+        <h3>Hey, I'm Berk.</h3>
+        <p>
+          Full-stack engineer at VeChain. I like fast interfaces, secure backends,
+          terminal tools, and the occasional detour into music theory. Also: juggling,
+          riding, and kendama.
+        </p>
+      </div>
+      <a class="btn btn-ghost btn-small" href="/about/">read more</a>
+    </div>
+  </section>
+</BaseLayout>

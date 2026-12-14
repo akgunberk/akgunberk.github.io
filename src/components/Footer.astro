@@ -1,0 +1,43 @@
+---
+import { site } from "../config";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer" data-pagefind-ignore>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span aria-hidden="true">~/</span>berk
+        <p>
+          Notes on software engineering, security, and the things I keep learning.
+          Written in Markdown, built with Astro.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>navigate</h4>
+        <a href="/">writing</a>
+        <a href="/projects/">projects</a>
+        <a href="/about/">about</a>
+        <a href="/archives/">archive</a>
+        <a href="/tags/">tags</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>connect</h4>
+        <a href={site.social.github} target="_blank" rel="noopener noreferrer">github ↗</a>
+        <a href={site.social.linkedin} target="_blank" rel="noopener noreferrer">linkedin ↗</a>
+        <a href={`mailto:${site.email}`}>email</a>
+        <a href="/rss.xml">rss</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {year} {site.name}</span>
+      <span>
+        built with astro · <a href={`${site.repo}/blob/main/README.md`} target="_blank" rel="noopener noreferrer">source ↗</a>
+      </span>
+    </div>
+  </div>
+</footer>

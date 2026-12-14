@@ -1,0 +1,162 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import { site } from "../config";
+---
+
+<BaseLayout
+  title="About"
+  description="Berk Akgün is a full-stack engineer at VeChain in Ankara, Türkiye. Frontend, backend security, terminal tools, and music theory."
+>
+  <section class="container about-hero">
+    <div>
+      <p class="page-kicker"><span class="dim">~/</span>about</p>
+      <h1>Engineer by day,<br /><span class="dim">curious by default.</span></h1>
+      <p>
+        I'm Berk Akgün, a full-stack engineer at VeChain in Ankara. I build
+        interfaces, dig into backend security, and write down what I figure out
+        along the way. Before VeChain I worked on frontend at Unified Vision, Pera
+        Wallet, CicekSepeti, and Armut.
+      </p>
+      <p>
+        I studied Industrial Engineering at METU, spent a year at the University of
+        Porto, and never really stopped treating software like a systems problem.
+        Outside work I play guitar, fall down music-theory rabbit holes, and juggle
+        things that probably shouldn't be juggled.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={`mailto:${site.email}`}>
+          <Icon name="mail" /> get in touch
+        </a>
+        <a class="btn btn-ghost" href={site.social.github} target="_blank" rel="noopener noreferrer">
+          <Icon name="github" /> github
+        </a>
+      </div>
+    </div>
+
+    <div class="about-portrait">
+      <img
+        src={site.avatar}
+        alt={`Portrait of ${site.name}`}
+        width="800"
+        height="800"
+        loading="eager"
+      />
+    </div>
+  </section>
+
+  <div class="container about-grid">
+    <div>
+      <h2 class="about-section-title"><span class="dim">$</span> cat experience.txt</h2>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <h3>VeChain — Full Stack Engineer</h3>
+          <p class="meta">April 2025 — present · remote</p>
+          <p>Full-stack work across the VeChain ecosystem, from product interfaces to the services behind them.</p>
+        </div>
+        <div class="timeline-item">
+          <h3>Unified Vision — Frontend Developer</h3>
+          <p class="meta">August 2023 — March 2025 · remote</p>
+          <p>Frontend development on complex product surfaces, with a focus on performance and maintainable UI architecture.</p>
+        </div>
+        <div class="timeline-item">
+          <h3>Pera Wallet — Frontend Developer</h3>
+          <p class="meta">September 2021 — August 2023 · Lisbon, Portugal</p>
+          <p>Wallet interfaces and frontend infrastructure, where small details carry a lot of trust.</p>
+        </div>
+        <div class="timeline-item">
+          <h3>CicekSepeti / Lolaflora — Frontend Developer</h3>
+          <p class="meta">December 2020 — November 2021 · Istanbul, Türkiye</p>
+          <p>E-commerce frontend work across high-traffic storefronts.</p>
+        </div>
+        <div class="timeline-item">
+          <h3>Armut — Frontend Developer</h3>
+          <p class="meta">February 2020 — December 2020 · Istanbul, Türkiye</p>
+          <p>Marketplace frontend, early in the career, learning how much fits behind a simple form.</p>
+        </div>
+      </div>
+
+      <h2 class="about-section-title"><span class="dim">$</span> cat education.txt</h2>
+      <div class="timeline">
+        <div class="timeline-item">
+          <h3>Middle East Technical University (METU)</h3>
+          <p class="meta">B.Sc. Industrial Engineering · 2013 — 2019</p>
+          <p>Systems, optimization, and the habit of asking where the bottleneck actually is.</p>
+        </div>
+        <div class="timeline-item">
+          <h3>University of Porto</h3>
+          <p class="meta">Exchange program · Engineering · 2016 — 2017</p>
+          <p>A year abroad that made me a slightly better engineer and a much better cook.</p>
+        </div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="sidebar-card">
+        <h3>currently</h3>
+        <p>
+          <strong>{site.role}</strong> at {site.company}<br />
+          {site.location}<br />
+          <span style="color: var(--green)">● available for interesting problems</span>
+        </p>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>toolbox</h3>
+        <div class="chip-list">
+          {[
+            "TypeScript",
+            "React",
+            "Vue",
+            "Node.js",
+            "NestJS",
+            "Astro",
+            "Tailwind",
+            "Docker",
+            "PostgreSQL",
+            "Redis",
+            "Neovim",
+            "Git",
+          ].map((item) => <span class="chip">{item}</span>)}
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>learning</h3>
+        <p>
+          Music theory, one mode at a time. Currently trying to hear the difference
+          before I reach for a diagram.
+        </p>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>beyond the terminal</h3>
+        <div class="chip-list">
+          {["guitar", "music theory", "juggling", "kendama", "riding"].map((item) => (
+            <span class="chip">{item}</span>
+          ))}
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>elsewhere</h3>
+        <p><a href={site.social.github} target="_blank" rel="noopener noreferrer">github ↗</a></p>
+        <p><a href={site.social.linkedin} target="_blank" rel="noopener noreferrer">linkedin ↗</a></p>
+        <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        <p><a href="/rss.xml">rss feed →</a></p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="container" style="padding-bottom: 70px">
+    <div class="about-band">
+      <img src={site.avatarSmall} alt="" width="64" height="64" />
+      <div>
+        <h3>Want to talk shop?</h3>
+        <p>Security, frontend architecture, music theory, or why your build is slow. I'm in.</p>
+      </div>
+      <a class="btn btn-ghost btn-small" href={`mailto:${site.email}`}>send an email</a>
+    </div>
+  </div>
+</BaseLayout>

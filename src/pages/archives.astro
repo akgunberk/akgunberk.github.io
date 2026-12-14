@@ -1,0 +1,68 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getPosts, groupByYear, shortDate, tagPath } from "../lib/content";
+
+const posts = await getPosts();
+const groups = groupByYear(posts);
+const drafts = posts.filter((post) => post.data.draft).length;
+---
+
+<BaseLayout
+  title="Archive"
+  description="Every essay on akgun.codes, grouped by year."
+>
+  <div class="container page-head">
+    <p class="page-kicker"><span class="dim">~/</span>archives</p>
+    <h1>Everything, in reverse.</h1>
+    <p>
+      {posts.length} essays on engineering, security, and music theory. No categories,
+      no algorithm — just the full list, newest first.
+    </p>
+  </div>
+
+  <div class="container page-content">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="prompt">$</span>find posts -type f | sort -r
+        <span class="count">[{posts.length}]</span>
+      </h2>
+      <a class="section-link" href="/tags/">browse by topic →</a>
+    </div>
+
+    {
+      groups.map(([year, yearPosts]) => (
+        <section class="archive-year">
+          <h2>
+            {year}/
+            <span class="count">{yearPosts.length} files</span>
+          </h2>
+          {yearPosts.map((post) => (
+            <div class="archive-row">
+              <time class="date" datetime={post.data.date.toISOString()}>
+                {shortDate(post.data.date)}
+              </time>
+              <a href={`/posts/${post.id}/`}>
+                {post.data.title}
+                {post.data.draft && <span class="draft-badge">draft</span>}
+              </a>
+              <span class="tags">
+                {post.data.tags.slice(0, 2).map((tag) => (
+                  <a href={tagPath(tag)}>#{tag}</a>
+                ))}
+              </span>
+            </div>
+          ))}
+        </section>
+      ))
+    }
+
+    {
+      import.meta.env.DEV && drafts > 0 && (
+        <p class="search-empty" style="margin-top: 28px;">
+          <span aria-hidden="true">//</span> {drafts} draft{drafts === 1 ? "" : "s"} are visible
+          in development only. Set <code>draft: false</code> to publish.
+        </p>
+      )
+    }
+  </div>
+</BaseLayout>

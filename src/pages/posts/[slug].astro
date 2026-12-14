@@ -1,0 +1,219 @@
+---
+import { render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Toc from "../../components/Toc.astro";
+import TagPill from "../../components/TagPill.astro";
+import { site } from "../../config";
+import {
+  formatDate,
+  getPosts,
+  machineDate,
+  neighbours,
+  postPath,
+  readingTime,
+  relatedPosts,
+} from "../../lib/content";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const posts = await getPosts();
+const { Content, headings } = await render(post);
+const { newer, older } = neighbours(post, posts);
+const related = relatedPosts(post, posts);
+const minutes = readingTime(post.body ?? "");
+const editUrl = `${site.repo}/edit/main/src/content/blog/${post.id}.md`;
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.cover ?? site.ogImage}
+  type="article"
+  publishedTime={machineDate(post.data.date)}
+  modifiedTime={machineDate(post.data.updated ?? post.data.date)}
+  tags={post.data.tags}
+  noindex={post.data.draft}
+>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+
+  <div class="container">
+    <header class="post-header">
+      <nav class="post-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">~/writing</a>
+        <span class="sep">/</span>
+        <span>{post.id}</span>
+      </nav>
+
+      <div class="post-tags">
+        {post.data.tags.map((tag) => <TagPill tag={tag} />)}
+      </div>
+
+      <h1>{post.data.title}</h1>
+      {post.data.description && <p class="post-description">{post.data.description}</p>}
+
+      <div class="post-meta">
+        <span>{post.data.author}</span>
+        <span class="dot">·</span>
+        <time datetime={machineDate(post.data.date)}>{formatDate(post.data.date)}</time>
+        <span class="dot">·</span>
+        <span>{minutes} min read</span>
+        {post.data.draft && <span class="draft-badge">draft</span>}
+      </div>
+
+      {
+        post.data.cover && (
+          <figure class="post-cover">
+            <img
+              src={post.data.cover}
+              alt={post.data.coverAlt ?? ""}
+              width="1600"
+              height="900"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </figure>
+        )
+      }
+    </header>
+
+    <article class="post-layout">
+      <div class="post-main" data-pagefind-body>
+        <Toc headings={headings} mobile />
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        <div class="post-share" data-pagefind-ignore>
+          <span>{post.data.tags.map((tag) => `#${tag}`).join(" ")}</span>
+          <span>
+            <a href={editUrl} target="_blank" rel="noopener noreferrer">edit this post ↗</a>
+            <span class="dot"> · </span>
+            <button class="copy-link" type="button" data-copy-link>copy link</button>
+          </span>
+        </div>
+
+        <nav class="post-nav" aria-label="Post navigation" data-pagefind-ignore>
+          {
+            newer ? (
+              <a href={postPath(newer)}>
+                <span class="label">← newer post</span>
+                <span class="title">{newer.data.title}</span>
+              </a>
+            ) : (
+              <span />
+            )
+          }
+          {
+            older ? (
+              <a class="next" href={postPath(older)}>
+                <span class="label">older post →</span>
+                <span class="title">{older.data.title}</span>
+              </a>
+            ) : (
+              <span />
+            )
+          }
+        </nav>
+
+        {
+          related.length > 0 && (
+            <section class="related" data-pagefind-ignore>
+              <div class="section-head">
+                <h2 class="section-title">
+                  <span class="prompt">~/</span>related-posts
+                  <span class="count">[{related.length}]</span>
+                </h2>
+                <a class="section-link" href="/archives/">all writing →</a>
+              </div>
+              <div class="related-grid">
+                {related.map((item) => (
+                  <a class="related-card" href={postPath(item)}>
+                    <div class:list={["thumb", !item.data.cover && "no-image"]}>
+                      {item.data.cover && (
+                        <img
+                          src={item.data.cover}
+                          alt=""
+                          width="480"
+                          height="270"
+                          loading="lazy"
+                        />
+                      )}
+                    </div>
+                    <div class="body">
+                      <span class="tag">#{item.data.tags[0] ?? "writing"}</span>
+                      <h3>{item.data.title}</h3>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )
+        }
+      </div>
+
+      <Toc headings={headings} />
+    </article>
+  </div>
+</BaseLayout>
+
+<script>
+  const progress = document.querySelector<HTMLElement>(".scroll-progress span");
+
+  const updateProgress = () => {
+    if (!progress) return;
+    const root = document.documentElement;
+    const max = root.scrollHeight - root.clientHeight;
+    progress.style.width = `${max > 0 ? Math.min(100, (root.scrollTop / max) * 100) : 0}%`;
+  };
+
+  document.addEventListener("scroll", updateProgress, { passive: true });
+  updateProgress();
+
+  const copyButton = document.querySelector<HTMLButtonElement>("[data-copy-link]");
+  copyButton?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      copyButton.textContent = "copied ✓";
+      window.setTimeout(() => {
+        copyButton.textContent = "copy link";
+      }, 1600);
+    } catch {
+      copyButton.textContent = "copy failed";
+    }
+  });
+</script>
+
+<script>
+  (async () => {
+    const codes = document.querySelectorAll<HTMLElement>("pre code.language-mermaid");
+    if (!codes.length) return;
+
+    const mermaid = (await import("mermaid")).default;
+    const theme = document.documentElement.dataset.theme === "light" ? "neutral" : "dark";
+
+    mermaid.initialize({
+      startOnLoad: false,
+      theme,
+      fontFamily: "JetBrains Mono Variable",
+      securityLevel: "strict",
+    });
+
+    for (const code of codes) {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.textContent = code.textContent ?? "";
+      const frame = code.closest(".expressive-code") ?? code.closest("pre") ?? code;
+      frame.replaceWith(container);
+    }
+
+    await mermaid.run({ querySelector: ".mermaid" });
+  })();
+</script>

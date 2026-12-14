@@ -1,0 +1,14 @@
+{
+  "name": "Berk Akgün — Software Engineer",
+  "short_name": "Berk Akgün",
+  "description": "Notes on software engineering, security, and music theory.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07100c",
+  "theme_color": "#07100c",
+  "icons": [
+    { "src": "/favicon-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/favicon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/favicon.svg", "type": "image/svg+xml" }
+  ]
+}

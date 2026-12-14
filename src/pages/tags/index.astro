@@ -1,0 +1,39 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getPosts, tagCounts } from "../../lib/content";
+
+const posts = await getPosts();
+const tags = tagCounts(posts);
+---
+
+<BaseLayout title="Tags" description="Browse every essay by topic.">
+  <div class="container page-head">
+    <p class="page-kicker"><span class="dim">~/</span>tags</p>
+    <h1>Browse by topic.</h1>
+    <p>
+      {tags.length} topics across {posts.length} essays. Security, backend, frontend,
+      and the occasional music-theory detour.
+    </p>
+  </div>
+
+  <div class="container page-content">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="prompt">$</span>ls tags/
+        <span class="count">[{tags.length} directories]</span>
+      </h2>
+      <a class="section-link" href="/archives/">chronological view →</a>
+    </div>
+
+    <div class="tag-grid">
+      {
+        tags.map((tag) => (
+          <a class="tag-card" href={`/tags/${tag.slug}/`}>
+            <span class="name"><span class="hash">#</span>{tag.tag}</span>
+            <span class="count">{tag.count} {tag.count === 1 ? "post" : "posts"}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

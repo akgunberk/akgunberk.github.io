@@ -1,0 +1,104 @@
+---
+import { render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import { getProjects, projectPath } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const projects = await getProjects();
+const index = projects.findIndex((item) => item.id === project.id);
+const next = projects[(index + 1) % projects.length];
+
+const statusLabel =
+  project.data.status === "wip"
+    ? "work in progress"
+    : project.data.status === "shipped"
+      ? "shipped"
+      : project.data.status;
+---
+
+<BaseLayout
+  title={project.data.title}
+  description={project.data.description}
+>
+  <div class="container project-detail-head">
+    <nav class="post-breadcrumb" aria-label="Breadcrumb">
+      <a href="/projects/">~/projects</a>
+      <span class="sep">/</span>
+      <span>{project.id}</span>
+    </nav>
+
+    <h1>{project.data.title}</h1>
+    <p class="lede">{project.data.description}</p>
+
+    <div class="project-meta-row">
+      <span>{project.data.year}</span>
+      <span class="dot">·</span>
+      <span class="project-status" data-status={project.data.status}>{statusLabel}</span>
+      {project.data.role && <><span class="dot">·</span><span>{project.data.role}</span></>}
+    </div>
+
+    <div class="project-links">
+      {project.data.repo && (
+        <a class="btn btn-ghost btn-small" href={project.data.repo} target="_blank" rel="noopener noreferrer">
+          <Icon name="github" /> source
+        </a>
+      )}
+      {project.data.live && (
+        <a class="btn btn-primary btn-small" href={project.data.live} target="_blank" rel="noopener noreferrer">
+          <Icon name="external" /> live site
+        </a>
+      )}
+      <a class="btn btn-ghost btn-small" href="/projects/">← all projects</a>
+    </div>
+  </div>
+
+  <div class="container project-detail-body">
+    <div class="post-main" data-pagefind-body>
+      <div class="prose">
+        <Content />
+      </div>
+
+      <nav class="post-nav single" aria-label="Project navigation" data-pagefind-ignore>
+        <a href={projectPath(next)}>
+          <span class="label">next project →</span>
+          <span class="title">{next.data.title}</span>
+        </a>
+      </nav>
+    </div>
+
+    <aside class="post-aside" data-pagefind-ignore>
+      <div class="sidebar-card">
+        <h3>stack</h3>
+        <div class="chip-list">
+          {project.data.stack.map((item) => <span class="chip">{item}</span>)}
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>links</h3>
+        {project.data.repo && (
+          <p><a href={project.data.repo} target="_blank" rel="noopener noreferrer">repository ↗</a></p>
+        )}
+        {project.data.live && (
+          <p><a href={project.data.live} target="_blank" rel="noopener noreferrer">live site ↗</a></p>
+        )}
+        <p><a href="/projects/">all projects →</a></p>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>built by</h3>
+        <p>Berk Akgün<br />Ankara, Türkiye</p>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

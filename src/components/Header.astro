@@ -1,0 +1,125 @@
+---
+import { site } from "../config";
+import Icon from "./Icon.astro";
+
+const path = Astro.url.pathname;
+const isActive = (prefixes: readonly string[]) =>
+  prefixes.some((prefix) => (prefix === "/" ? path === "/" : path.startsWith(prefix)));
+---
+
+<header class="site-header" data-pagefind-ignore>
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label={`${site.name} — home`}>
+      <span class="tilde">~/</span>berk<span class="cursor" aria-hidden="true"></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Primary">
+      {
+        site.nav.map((item) => (
+          <a
+            class="nav-link"
+            href={item.href}
+            aria-current={isActive(item.prefixes) ? "page" : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-tools">
+      <button
+        class="icon-button search-button"
+        type="button"
+        data-search-open
+        aria-label="Search posts"
+        title="Search posts (⌘K)"
+      >
+        <Icon name="search" />
+        <span>search</span>
+        <kbd>⌘K</kbd>
+      </button>
+
+      <button
+        class="icon-button theme-toggle"
+        type="button"
+        data-theme-toggle
+        aria-label="Switch to light theme"
+        title="Toggle theme"
+      >
+        <Icon name="moon" class="moon" />
+        <Icon name="sun" class="sun" />
+      </button>
+
+      <a class="icon-button" href="/rss.xml" aria-label="RSS feed" title="RSS feed">
+        <Icon name="rss" />
+      </a>
+
+      <button
+        class="icon-button menu-button"
+        type="button"
+        data-menu-button
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label="Open menu"
+      >
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="mobile-nav container" data-mobile-nav aria-label="Mobile">
+    {
+      site.nav.map((item) => (
+        <a href={item.href} aria-current={isActive(item.prefixes) ? "page" : undefined}>
+          {item.label}
+        </a>
+      ))
+    }
+    <a href="/tags/">tags</a>
+    <a href="/rss.xml">rss</a>
+  </nav>
+</header>
+
+<script>
+  const root = document.documentElement;
+  const toggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
+  function applyTheme(theme: "dark" | "light") {
+    root.dataset.theme = theme;
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      /* localStorage can be unavailable in private mode */
+    }
+    toggle?.setAttribute(
+      "aria-label",
+      theme === "dark" ? "Switch to light theme" : "Switch to dark theme",
+    );
+    meta?.setAttribute("content", theme === "dark" ? "#07100c" : "#f4f7f2");
+  }
+
+  applyTheme(root.dataset.theme === "light" ? "light" : "dark");
+
+  toggle?.addEventListener("click", () => {
+    applyTheme(root.dataset.theme === "light" ? "dark" : "light");
+  });
+
+  const menuButton = document.querySelector<HTMLButtonElement>("[data-menu-button]");
+  const mobileNav = document.querySelector<HTMLElement>("[data-mobile-nav]");
+
+  menuButton?.addEventListener("click", () => {
+    const open = mobileNav?.classList.toggle("open") ?? false;
+    menuButton.setAttribute("aria-expanded", String(open));
+    menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  });
+
+  mobileNav?.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      mobileNav.classList.remove("open");
+      menuButton?.setAttribute("aria-expanded", "false");
+      menuButton?.setAttribute("aria-label", "Open menu");
+    });
+  });
+</script>

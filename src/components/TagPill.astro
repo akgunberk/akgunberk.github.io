@@ -1,0 +1,13 @@
+---
+import { tagPath } from "../lib/content";
+
+interface Props {
+  tag: string;
+}
+
+const { tag } = Astro.props;
+---
+
+<a class="tag-pill" href={tagPath(tag)}>
+  <span class="hash" aria-hidden="true">#</span>{tag}
+</a>

@@ -1,0 +1,27 @@
+---
+import type { Post } from "../lib/content";
+import { formatDate, postPath, readingTime } from "../lib/content";
+
+interface Props {
+  post: Post;
+  index?: number;
+}
+
+const { post, index } = Astro.props;
+const leadTag = post.data.tags[0];
+const draft = post.data.draft && import.meta.env.DEV;
+---
+
+<a class="post-row" href={postPath(post)}>
+  <span class="marker" aria-hidden="true">▸</span>
+  <span>
+    <h3>{post.data.title}</h3>
+    <span class="post-meta">
+      {leadTag && <span class="post-tag">#{leadTag}</span>}
+      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+      <span>{readingTime(post.body ?? "")} min</span>
+      {draft && <span class="draft-badge">draft</span>}
+    </span>
+  </span>
+  {index !== undefined && <span class="idx" aria-hidden="true">{String(index).padStart(2, "0")}</span>}
+</a>

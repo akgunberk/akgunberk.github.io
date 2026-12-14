@@ -1,0 +1,29 @@
+---
+import type { Project } from "../lib/content";
+import { projectPath } from "../lib/content";
+
+interface Props {
+  project: Project;
+  index?: number;
+}
+
+const { project, index } = Astro.props;
+const label = project.data.status === "shipped" ? "shipped" : project.data.status;
+---
+
+<a
+  class="project-card"
+  href={projectPath(project)}
+  data-accent={project.data.accent}
+>
+  <span class="project-top">
+    <span>{index !== undefined ? `project-${String(index).padStart(2, "0")}` : "project"}</span>
+    <span class="project-status" data-status={project.data.status}>{label}</span>
+  </span>
+  <h3>{project.data.title}</h3>
+  <p>{project.data.description}</p>
+  <span class="stack">
+    {project.data.stack.slice(0, 5).map((item) => <span>{item}</span>)}
+  </span>
+  <span class="project-arrow" aria-hidden="true">↗</span>
+</a>
