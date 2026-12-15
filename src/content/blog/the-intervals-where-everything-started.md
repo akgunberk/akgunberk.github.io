@@ -8,7 +8,6 @@ tags:
   - intervals
   - guitar
 author: Berk Akgün
-cover: /assets/covers/cover_intervals.webp
 math: true
 ---
 

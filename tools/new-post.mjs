@@ -28,7 +28,6 @@ Options:
   --tags a,b,c            Comma-separated tags (default: [])
   --description "..."     Short description used by cards, SEO, and RSS
   --date YYYY-MM-DD       Override the publish date (default: today)
-  --cover /path.webp      Cover image path (default: none)
   --edit                  Open the new file in $EDITOR
   --no-edit               Never open an editor (default)
   -h, --help              Show this help
@@ -68,9 +67,6 @@ function parseArgs(argv) {
         break;
       case "--date":
         args.date = argv[++i];
-        break;
-      case "--cover":
-        args.cover = argv[++i];
         break;
       case "-h":
       case "--help":
@@ -186,7 +182,6 @@ async function main() {
   ];
 
   if (args.draft) lines[lines.length - 1] = "draft: true";
-  if (args.cover) lines.push(`cover: ${yamlString(args.cover)}`);
 
   lines.push("---", "", "Write the post here.", "");
 

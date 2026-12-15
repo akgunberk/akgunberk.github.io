@@ -34,7 +34,6 @@ const editUrl = `${site.repo}/edit/main/src/content/blog/${post.id}.md`;
 <BaseLayout
   title={post.data.title}
   description={post.data.description}
-  image={post.data.cover ?? site.ogImage}
   type="article"
   publishedTime={machineDate(post.data.date)}
   modifiedTime={machineDate(post.data.updated ?? post.data.date)}
@@ -66,21 +65,6 @@ const editUrl = `${site.repo}/edit/main/src/content/blog/${post.id}.md`;
         <span>{minutes} min read</span>
         {post.data.draft && <span class="draft-badge">draft</span>}
       </div>
-
-      {
-        post.data.cover && (
-          <figure class="post-cover">
-            <img
-              src={post.data.cover}
-              alt={post.data.coverAlt ?? ""}
-              width="1600"
-              height="900"
-              loading="eager"
-              fetchpriority="high"
-            />
-          </figure>
-        )
-      }
     </header>
 
     <article class="post-layout">
@@ -136,17 +120,6 @@ const editUrl = `${site.repo}/edit/main/src/content/blog/${post.id}.md`;
               <div class="related-grid">
                 {related.map((item) => (
                   <a class="related-card" href={postPath(item)}>
-                    <div class:list={["thumb", !item.data.cover && "no-image"]}>
-                      {item.data.cover && (
-                        <img
-                          src={item.data.cover}
-                          alt=""
-                          width="480"
-                          height="270"
-                          loading="lazy"
-                        />
-                      )}
-                    </div>
                     <div class="body">
                       <span class="tag">#{item.data.tags[0] ?? "writing"}</span>
                       <h3>{item.data.title}</h3>

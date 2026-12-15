@@ -9,7 +9,6 @@ tags:
   - cryptography
   - timing-attacks
 author: Berk Akgün
-cover: /assets/covers/cover_timing_attacks.webp
 ---
 
 # The Invisible Weapon: How Microseconds Leak Secrets

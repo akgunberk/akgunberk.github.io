@@ -8,7 +8,6 @@ tags:
   - guitar
   - learning
 author: Berk Akgün
-cover: /assets/covers/cover_music_journey.webp
 ---
 
 ## How I Started and My Music Background

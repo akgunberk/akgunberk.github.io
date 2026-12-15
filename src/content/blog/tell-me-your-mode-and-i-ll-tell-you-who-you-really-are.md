@@ -9,7 +9,6 @@ tags:
   - scales
   - guitar
 author: Berk Akgün
-cover: /assets/covers/cover_music_modes.webp
 ---
 
 ## Modes

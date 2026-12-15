@@ -11,7 +11,6 @@ tags:
   - jwt
   - backend
 author: Berk Akgün
-cover: /assets/covers/cover_jwt.webp
 math: true
 ---
 

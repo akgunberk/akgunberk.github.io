@@ -8,7 +8,6 @@ tags:
   - developer-tools
   - patch
 author: Berk Akgün
-cover: /assets/covers/cover_git_patch.webp
 ---
 
 # When Git Saved My Day (Again)

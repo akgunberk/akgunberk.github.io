@@ -10,7 +10,6 @@ tags:
   - performance
   - bundling
 author: Berk Akgün
-cover: /assets/covers/cover_barrel_files.webp
 ---
 
 # How Ditching Barrel Files Reduced My Bundle Size by 95%

@@ -9,7 +9,6 @@ tags:
   - chords
   - guitar
 author: Berk Akgün
-cover: /assets/covers/cover_majors_minors.webp
 mermaid: true
 ---
 

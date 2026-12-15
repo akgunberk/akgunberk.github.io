@@ -124,17 +124,6 @@ const yearsShipping = new Date().getFullYear() - 2020;
     {
       featured && (
         <a class="featured" href={postPath(featured)}>
-          <div class:list={["featured-media", !featured.data.cover && "no-image"]}>
-            {featured.data.cover && (
-              <img
-                src={featured.data.cover}
-                alt={featured.data.coverAlt ?? ""}
-                width="800"
-                height="600"
-                loading="eager"
-              />
-            )}
-          </div>
           <div class="featured-body">
             <span class="featured-kicker">
               featured · {featured.data.tags[0] ?? "writing"}

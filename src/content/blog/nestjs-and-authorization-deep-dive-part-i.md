@@ -12,7 +12,6 @@ tags:
   - security
   - typescript
 author: Berk Akgün
-cover: /assets/covers/cover_nestjs_auth.webp
 ---
 
 No BS. Setting up Nestjs backend application with secure authentication and authorization.

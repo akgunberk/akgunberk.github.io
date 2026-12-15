@@ -10,7 +10,6 @@ tags:
   - circle-of-fifths
   - guitar
 author: Berk Akgün
-cover: /assets/covers/circle_of_fifths.webp
 ---
 
 Last time in my previous post, [Majors and minors](/posts/majors-and-minors/),

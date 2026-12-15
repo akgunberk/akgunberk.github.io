@@ -51,8 +51,8 @@ npm run new -- "Understanding HMAC" \
 # draft
 npm run new:draft -- "A half-formed idea" --tags notes
 
-# custom date / cover
-npm run new -- "My post" --date 2026-12-20 --cover /assets/covers/my-cover.webp
+# custom date
+npm run new -- "My post" --date 2026-12-20
 ```
 
 The CLI writes a Markdown file with valid frontmatter, prints its path, and never
@@ -69,8 +69,6 @@ title: "Understanding HMAC"
 description: "What HMAC is and why plain hashing isn't enough."
 date: 2026-02-07T10:06:00+03:00
 tags: [security, cryptography]
-cover: /assets/covers/cover_hmac.webp
-coverAlt: "Blurred code on a screen"
 ---
 
 Write the post here. Standard Markdown and GFM work out of the box.
@@ -85,8 +83,6 @@ Write the post here. Standard Markdown and GFM work out of the box.
 | `date` | yes | — | ISO date with timezone, e.g. `2026-02-07T10:06:00+03:00` |
 | `updated` | no | — | Optional ISO date for `article:modified_time` |
 | `tags` | no | `[]` | Array of strings; each tag gets a `/tags/<slug>/` page |
-| `cover` | no | — | Path under `public/`, e.g. `/assets/covers/foo.webp`. WebP covers fall back to `public/og-default.jpg` for social previews; use JPG/PNG if you want the cover itself as the OG image. |
-| `coverAlt` | no | `""` | Alt text for the cover image |
 | `author` | no | `Berk Akgün` | Display name |
 | `draft` | no | `false` | Drafts show in dev, never in a production build |
 | `math` | no | `false` | Marks a post as using math (KaTeX CSS is always loaded) |
@@ -126,8 +122,7 @@ Write the post here. Standard Markdown and GFM work out of the box.
   ```
 
 - **Images:** put files in `public/assets/images/` and reference them with an
-  absolute path: `![Alt text](/assets/images/diagram.png)`. Existing covers live in
-  `public/assets/covers/`.
+  absolute path: `![Alt text](/assets/images/diagram.png)`.
 
 ### Drafts
 
@@ -193,7 +188,7 @@ This site is designed to be edited by an agent with plain file tools:
 ```text
 .
 ├── public/
-│   ├── assets/            # Avatars, covers, inline post images
+│   ├── assets/            # Avatars and inline post images
 │   ├── CNAME              # Custom domain for GitHub Pages
 │   ├── favicon.svg
 │   ├── og-default.jpg

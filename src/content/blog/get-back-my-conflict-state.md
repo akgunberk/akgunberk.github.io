@@ -8,7 +8,6 @@ tags:
   - developer-tools
   - merge-conflicts
 author: Berk Akgün
-cover: /assets/covers/cover_git_conflicts.webp
 ---
 
 # How to Bring Back Your Merge Conflict State

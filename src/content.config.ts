@@ -10,8 +10,6 @@ const blog = defineCollection({
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
-    cover: z.string().optional(),
-    coverAlt: z.string().optional(),
     author: z.string().default("Berk Akgün"),
     draft: z.boolean().default(false),
     math: z.boolean().default(false),

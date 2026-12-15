@@ -9,7 +9,6 @@ tags:
   - github
   - code-review
 author: Berk Akgün
-cover: /assets/covers/cover_github_pr.webp
 ---
 
 # When GitHub PR Diffs Scare Reviewers More Than They Should
